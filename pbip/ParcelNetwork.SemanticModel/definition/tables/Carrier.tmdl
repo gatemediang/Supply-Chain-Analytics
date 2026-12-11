@@ -1,0 +1,31 @@
+/// Who made the final-mile delivery: in-house fleet or a subcontractor.
+table Carrier
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column Carrier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Carrier
+
+	column 'Carrier Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CarrierType
+
+	partition Carrier = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "dim_carrier.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"CarrierKey", Int64.Type}, {"Carrier", type text}, {"CarrierType", type text}}, "en-GB")
+				in
+					Typed

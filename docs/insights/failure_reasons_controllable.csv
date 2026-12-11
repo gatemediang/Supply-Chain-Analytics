@@ -1,0 +1,8 @@
+FailureCategory,FailureReason,IsControllable,failed_first_attempts,pct_of_failures,rework_and_credit_gbp
+Customer,Recipient not available,0,38517,40.4,111692.0
+Network,Van capacity / not loaded,1,15480,16.3,44359.0
+Data quality,Address incomplete or incorrect,1,15322,16.1,44585.0
+Customer,Site closed / access issue,0,12106,12.7,34931.0
+Network,Missort / wrong depot,1,6855,7.2,20183.0
+Customer,ID / PIN verification failed,0,6617,6.9,17870.0
+External,Severe weather,0,364,0.4,1069.0

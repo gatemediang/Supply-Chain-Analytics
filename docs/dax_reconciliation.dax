@@ -1,0 +1,39 @@
+// Paste into Power BI Desktop > DAX query view and run each EVALUATE.
+// Expected values come from sql/03_kpi_reconciliation.sql, sql/04_insight_queries.sql and
+// python/scenario_check.py. A mismatch is a model defect, not rounding.
+
+// 1. Headline KPIs by network year
+//    Year 1: 766,478 parcels, OTD 92.68%, FADR 94.11%, margin 17.61%
+//    Year 2: 835,255 parcels (+9.0% YoY), OTD 92.43%, FADR 93.93%, margin 18.93%
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Network Year],
+    "Parcels", [Parcels],
+    "OTD", [On-Time Delivery %],
+    "FADR", [First-Attempt Delivery %],
+    "Damaged per 10k", [Damaged per 10k],
+    "Revenue", [Revenue],
+    "Cost to Serve", [Cost to Serve],
+    "Margin", [Contribution Margin %],
+    "Subcontract share", DIVIDE ( [Subcontract Parcels], [Parcels] )
+)
+
+// 2. Customer risk: expect 7 accounts and about £690,700 revenue at risk
+EVALUATE
+ROW ( "At-risk accounts", [At-Risk Accounts], "Revenue at risk", [Revenue at Risk] )
+
+// 3. Sourcing engine: London, 120 parcels/day, 151 days, diesel van
+//    Expect MAKE about £83,366 and BUY about £90,827
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "Make", [Make Full Cost],
+        "Buy", [Buy Full Cost],
+        "Recommendation", [Sourcing Recommendation],
+        "Spare capacity", [Baseline Spare Capacity]
+    ),
+    Region[Region] = "London",
+    'Additional Daily Parcels'[Additional Daily Parcels] = 120,
+    'Contract Horizon'[Operating Days] = 151,
+    'Fleet Cost Estimates'[VanTypeKey] = 1
+)

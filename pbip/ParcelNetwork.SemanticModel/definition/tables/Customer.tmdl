@@ -1,0 +1,60 @@
+/// Business customer accounts.
+table Customer
+
+	column CustomerKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column 'Customer Account'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CustomerAccount
+
+	column Customer
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Customer
+
+	column Sector
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sector
+
+	column 'Account Tier'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AccountTier
+
+	column 'Contract Discount'
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: ContractDiscountPct
+
+	column 'Account Manager'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AccountManager
+
+	column 'Onboarded Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: OnboardedDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "dim_customer.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"CustomerKey", Int64.Type}, {"CustomerAccount", type text}, {"Customer", type text}, {"Sector", type text}, {"AccountTier", type text}, {"ContractDiscountPct", type number}, {"AccountManager", type text}, {"OnboardedDate", type date}}, "en-GB")
+				in
+					Typed

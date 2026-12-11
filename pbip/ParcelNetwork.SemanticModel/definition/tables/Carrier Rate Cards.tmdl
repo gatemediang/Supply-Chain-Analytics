@@ -1,0 +1,68 @@
+/// Subcontractor quotes by region and committed daily volume tier. The BUY side of the sourcing decision (was the Quotes table).
+table 'Carrier Rate Cards'
+
+	column 'Quote ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: QuoteID
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	/// Committed parcels per day needed to qualify for this rate.
+	column 'Min Daily Volume'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: MinDailyVolume
+
+	column 'Rate per Drop'
+		dataType: decimal
+		formatString: £#,0.000
+		summarizeBy: none
+		sourceColumn: RatePerDropGBP
+
+	/// One-off cost to set the carrier up (was Non_recurring_expenses).
+	column 'Onboarding Fee'
+		dataType: decimal
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: OnboardingFeeGBP
+
+	column 'Valid From'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: ValidFrom
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Valid To'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: ValidTo
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Carrier Rate Cards' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "carrier_rate_cards.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"QuoteID", type text}, {"CarrierKey", Int64.Type}, {"RegionKey", Int64.Type}, {"MinDailyVolume", Int64.Type}, {"RatePerDropGBP", Currency.Type}, {"OnboardingFeeGBP", Currency.Type}, {"ValidFrom", type date}, {"ValidTo", type date}}, "en-GB")
+				in
+					Typed

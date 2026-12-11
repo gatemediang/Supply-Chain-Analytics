@@ -1,0 +1,39 @@
+/// Time comparisons applied to any measure: put 'Time Calculation' on matrix columns.
+table 'Time Intelligence'
+
+	calculationGroup
+		precedence: 10
+
+		calculationItem Current = SELECTEDMEASURE ()
+			ordinal: 0
+
+		calculationItem 'Prior Year' = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			ordinal: 1
+
+		calculationItem 'YoY Change' =
+				VAR _cur = SELECTEDMEASURE ()
+				VAR _py = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+				RETURN
+				    IF ( NOT ISBLANK ( _py ) && NOT ISBLANK ( _cur ), _cur - _py )
+			ordinal: 2
+
+		calculationItem 'YoY %' =
+				VAR _cur = SELECTEDMEASURE ()
+				VAR _py = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+				RETURN
+				    IF ( NOT ISBLANK ( _py ) && NOT ISBLANK ( _cur ), DIVIDE ( _cur - _py, _py ) )
+			ordinal: 3
+			formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+	column 'Time Calculation'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Ordinal

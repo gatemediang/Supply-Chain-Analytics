@@ -1,0 +1,12 @@
+/// What-if parameter: extra parcels per day to source.
+table 'Additional Daily Parcels'
+
+	column 'Additional Daily Parcels'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Additional Daily Parcels' = calculated
+		mode: import
+		source = GENERATESERIES ( 0, 600, 10 )

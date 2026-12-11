@@ -1,0 +1,4 @@
+NetworkYear,parcels,on_time_pct,first_attempt_pct,damaged_per_10k,revenue_gbp,cost_to_serve_gbp,contribution_margin_pct,subcontract_share
+Year 1 (Dec 24 - Nov 25),766478,0.9268,0.9411,16.48,6005072.0,4947611.0,0.1761,0.1394
+Year 2 (Dec 25 - Nov 26),835255,0.9243,0.9393,16.98,6556687.0,5315772.0,0.1893,0.1656
+,1601733,0.9255,0.9402,16.74,12561758.0,10263383.0,0.183,0.1531

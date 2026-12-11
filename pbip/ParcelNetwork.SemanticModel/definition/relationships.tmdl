@@ -1,0 +1,56 @@
+relationship d450b135-9a78-5a51-b848-7770a863f6d9
+	fromColumn: Parcels.CollectionDateKey
+	toColumn: Date.DateKey
+
+relationship e48231f0-9c11-5805-8f2c-0d98f4b50f61
+	fromColumn: Parcels.DepotKey
+	toColumn: Depot.DepotKey
+
+relationship 3efea0fb-6f7c-52ba-a799-d6dfdc1c8d49
+	fromColumn: Parcels.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship 6ca3cef4-d16f-5671-9501-913febf2ead5
+	fromColumn: Parcels.ServiceKey
+	toColumn: Service.ServiceKey
+
+relationship f8903ac3-26c1-5bea-84a3-73ab45437624
+	fromColumn: Parcels.CarrierKey
+	toColumn: Carrier.CarrierKey
+
+relationship d46a2a94-b078-5fa9-9553-ed150059cfef
+	fromColumn: Parcels.FailureReasonKey
+	toColumn: 'Failure Reason'.FailureReasonKey
+
+relationship bf2bbf3d-4c5d-58d4-be92-2b7c063118c9
+	fromColumn: Parcels.OutcomeKey
+	toColumn: Outcome.OutcomeKey
+
+relationship 6c3690d1-b985-5b24-b0dc-9a371b18f0f5
+	fromColumn: Depot.RegionKey
+	toColumn: Region.RegionKey
+
+relationship 1e764e89-7dc0-5cb6-9d8e-34b48317be22
+	fromColumn: 'Depot Capacity'.DateKey
+	toColumn: Date.DateKey
+
+relationship f505d55e-648d-5719-8fbc-38758a7ad7f0
+	fromColumn: 'Depot Capacity'.DepotKey
+	toColumn: Depot.DepotKey
+
+relationship dc31941f-2bc8-549f-89f8-d7c94ce6549e
+	fromColumn: 'Carrier Rate Cards'.CarrierKey
+	toColumn: Carrier.CarrierKey
+
+relationship f9956e43-e6b3-5d0c-b39b-49838d4b6791
+	fromColumn: 'Carrier Rate Cards'.RegionKey
+	toColumn: Region.RegionKey
+
+relationship 0ea6aa50-50ea-5a3f-8b23-7aae2b37dd32
+	fromColumn: 'Volume Forecast'.WeekStartKey
+	toColumn: Date.DateKey
+
+relationship 0d6fbb68-5ed9-50d8-b08f-e2f007406668
+	fromColumn: 'Volume Forecast'.RegionKey
+	toColumn: Region.RegionKey
+

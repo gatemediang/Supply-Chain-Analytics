@@ -1,0 +1,28 @@
+/// User-to-region mapping for dynamic row-level security. Region = ALL sees every region.
+table 'Security Region Access'
+	isHidden
+
+	column 'User Email'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: UserEmail
+
+	column Region
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition 'Security Region Access' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "security_region_access.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"UserEmail", type text}, {"Region", type text}}, "en-GB")
+				in
+					Typed

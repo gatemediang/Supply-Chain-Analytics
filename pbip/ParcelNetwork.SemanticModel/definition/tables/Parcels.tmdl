@@ -1,0 +1,148 @@
+/// One row per parcel collected (grain: parcel), combined from monthly extract files. Flags are pre-computed in the pipeline so the measures stay simple sums.
+table Parcels
+
+	column ParcelID
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: ParcelID
+
+	column CollectionDateKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CollectionDateKey
+
+	column DueDateKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DueDateKey
+
+	column DeliveredDateKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DeliveredDateKey
+
+	column DepotKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DepotKey
+
+	column CustomerKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column ServiceKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: ServiceKey
+
+	column CarrierKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: CarrierKey
+
+	column OutcomeKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: OutcomeKey
+
+	column FailureReasonKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: FailureReasonKey
+
+	column Attempts
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Attempts
+
+	column 'Is First Attempt Success'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: IsFirstAttemptSuccess
+
+	column 'Is On Time'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: IsOnTime
+
+	/// 1 met, 0 missed, -1 not a timed service.
+	column 'Is Timed Window Met'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: IsTimedWindowMet
+
+	column 'Weight Kg'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: WeightKg
+
+	column 'Declared Value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: DeclaredValueGBP
+
+	column Revenue
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: RevenueGBP
+
+	column 'Delivery Cost'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: DeliveryCostGBP
+
+	column 'Rework Cost'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: ReworkCostGBP
+
+	column 'Claim Cost'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: ClaimCostGBP
+
+	column 'SLA Credit'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: SLACreditGBP
+
+	partition Parcels = m
+		mode: import
+		source =
+				let
+					Files = Folder.Files(DataFolder & "parcels\"),
+					CsvFiles = Table.SelectRows(Files, each Text.Lower([Extension]) = ".csv"),
+					Parsed = Table.AddColumn(
+						CsvFiles,
+						"Data",
+						each Table.PromoteHeaders(
+							Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+							[PromoteAllScalars = true]
+						)
+					),
+					Combined = Table.Combine(Parsed[Data]),
+					Typed = Table.TransformColumnTypes(Combined, {{"ParcelID", Int64.Type}, {"CollectionDateKey", Int64.Type}, {"DueDateKey", Int64.Type}, {"DeliveredDateKey", Int64.Type}, {"DepotKey", Int64.Type}, {"CustomerKey", Int64.Type}, {"ServiceKey", Int64.Type}, {"CarrierKey", Int64.Type}, {"OutcomeKey", Int64.Type}, {"FailureReasonKey", Int64.Type}, {"Attempts", Int64.Type}, {"IsFirstAttemptSuccess", Int64.Type}, {"IsOnTime", Int64.Type}, {"IsTimedWindowMet", Int64.Type}, {"WeightKg", type number}, {"DeclaredValueGBP", type number}, {"RevenueGBP", Currency.Type}, {"DeliveryCostGBP", Currency.Type}, {"ReworkCostGBP", Currency.Type}, {"ClaimCostGBP", Currency.Type}, {"SLACreditGBP", Currency.Type}}, "en-GB")
+				in
+					Typed

@@ -1,0 +1,13 @@
+/// Dynamic RLS: users see only the regions mapped to their sign-in in 'Security Region Access'.
+role 'Regional Operations'
+	modelPermission: read
+
+	tablePermission Region =
+			VAR _user = USERPRINCIPALNAME ()
+			VAR _allowed =
+			    CALCULATETABLE (
+			        VALUES ( 'Security Region Access'[Region] ),
+			        'Security Region Access'[User Email] = _user
+			    )
+			RETURN
+			    "ALL" IN _allowed || Region[Region] IN _allowed

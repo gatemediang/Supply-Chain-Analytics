@@ -1,0 +1,91 @@
+/// Delivery depots. Base fleet size is the van count at the start of the period; the daily fleet actually deployed is in Depot Capacity.
+table Depot
+
+	column DepotKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DepotKey
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column 'Depot Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: DepotCode
+
+	column Depot
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Depot
+
+	column 'Postcode Area'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: PostcodeArea
+
+	column Latitude
+		dataType: double
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column 'Base In-House Vans'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: InHouseVans
+
+	/// Base vans x 55 stops per van-day.
+	column 'Base Daily Capacity'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: InHouseDailyCapacity
+
+	column 'Is Remote Service Area'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: IsRemoteService
+
+	column 'Depot Manager'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: DepotManager
+
+	column Nation
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Nation
+
+	column 'Region (Depot)'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition Depot = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "dim_depot.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"DepotKey", Int64.Type}, {"RegionKey", Int64.Type}, {"DepotCode", type text}, {"Depot", type text}, {"PostcodeArea", type text}, {"Latitude", type number}, {"Longitude", type number}, {"InHouseVans", Int64.Type}, {"InHouseDailyCapacity", Int64.Type}, {"IsRemoteService", Int64.Type}, {"DepotManager", type text}, {"Nation", type text}, {"Region", type text}}, "en-GB")
+				in
+					Typed

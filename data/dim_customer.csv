@@ -1,0 +1,141 @@
+CustomerKey,CustomerAccount,Customer,Sector,AccountTier,ContractDiscountPct,AccountManager,OnboardedDate
+1,ACC10000,Juniper Business Direct,Office & Business Supplies,Key Account,0.16,A. Okafor,2022-04-21
+2,ACC10001,Oakridge Direct,Online Marketplace,Key Account,0.16,B. Hughes,2021-05-15
+3,ACC10002,Umber Tech,Consumer Electronics,Key Account,0.16,B. Hughes,2021-08-09
+4,ACC10003,Marlow Health,Healthcare & Pharmacy,Key Account,0.16,E. Walsh,2020-08-27
+5,ACC10004,Fenwick Watches,Jewellery & Luxury,Key Account,0.16,E. Walsh,2023-03-31
+6,ACC10005,Granite Clothing Co,Fashion & Apparel,Key Account,0.16,E. Walsh,2020-12-13
+7,ACC10006,Willow Outfitters,Fashion & Apparel,Key Account,0.16,D. Morrison,2022-02-28
+8,ACC10007,Sable Goldsmiths,Jewellery & Luxury,Key Account,0.16,C. Patel,2019-03-31
+9,ACC10008,Yarrow Tech,Consumer Electronics,Key Account,0.16,D. Morrison,2023-10-31
+10,ACC10009,Vesper Auto Spares,Automotive Parts,Key Account,0.16,C. Patel,2023-11-20
+11,ACC10010,Marlow Watches,Jewellery & Luxury,Key Account,0.16,D. Morrison,2022-01-19
+12,ACC10011,Birch Workplace,Office & Business Supplies,Key Account,0.16,D. Morrison,2021-10-11
+13,ACC10012,Nimbus Autocentre,Automotive Parts,Growth,0.08,D. Morrison,2020-09-15
+14,ACC10013,Fenwick Devices,Consumer Electronics,Growth,0.08,D. Morrison,2022-05-22
+15,ACC10014,Pembrook Stationers,Office & Business Supplies,Growth,0.08,A. Okafor,2019-05-27
+16,ACC10015,Vesper Stationers,Office & Business Supplies,Growth,0.08,D. Morrison,2021-12-23
+17,ACC10016,Cobalt Health,Healthcare & Pharmacy,Growth,0.08,B. Hughes,2023-12-31
+18,ACC10017,Ember Digital,Consumer Electronics,Growth,0.08,D. Morrison,2024-01-21
+19,ACC10018,Aurora Motor Parts,Automotive Parts,Growth,0.08,C. Patel,2019-01-19
+20,ACC10019,Quill Fashion,Fashion & Apparel,Growth,0.08,E. Walsh,2023-12-21
+21,ACC10020,Oakridge Outfitters,Fashion & Apparel,Growth,0.08,B. Hughes,2019-03-15
+22,ACC10021,Alder Apparel,Fashion & Apparel,Growth,0.08,E. Walsh,2025-07-16
+23,ACC10022,Birch Stationers,Office & Business Supplies,Growth,0.08,E. Walsh,2024-03-17
+24,ACC10023,Rowan Motor Parts,Automotive Parts,Growth,0.08,B. Hughes,2022-12-20
+25,ACC10024,Rowan Autocentre,Automotive Parts,Growth,0.08,C. Patel,2021-02-25
+26,ACC10025,Quill Office Supplies,Office & Business Supplies,Growth,0.08,C. Patel,2022-04-01
+27,ACC10026,Oakridge Goldsmiths,Jewellery & Luxury,Growth,0.08,D. Morrison,2020-02-25
+28,ACC10027,Umber Home,Home & Furniture,Growth,0.08,D. Morrison,2021-03-05
+29,ACC10028,Birch Outfitters,Fashion & Apparel,Growth,0.08,E. Walsh,2022-05-29
+30,ACC10029,Ember Outfitters,Fashion & Apparel,Growth,0.08,B. Hughes,2021-01-13
+31,ACC10030,Linden Autocentre,Automotive Parts,Growth,0.08,C. Patel,2019-01-24
+32,ACC10031,Marlow Goldsmiths,Jewellery & Luxury,Growth,0.08,C. Patel,2022-05-05
+33,ACC10032,Cedar Living,Home & Furniture,Growth,0.08,E. Walsh,2023-11-09
+34,ACC10033,Cobalt Business Direct,Office & Business Supplies,Growth,0.08,B. Hughes,2022-05-12
+35,ACC10034,Umber Autocentre,Automotive Parts,Growth,0.08,C. Patel,2019-11-01
+36,ACC10035,Bramble Home,Home & Furniture,Growth,0.08,A. Okafor,2023-06-25
+37,ACC10036,Oakridge Furniture,Home & Furniture,Growth,0.08,E. Walsh,2019-03-12
+38,ACC10037,Ember Electronics,Consumer Electronics,Growth,0.08,B. Hughes,2021-04-23
+39,ACC10038,Dovetail Fashion,Fashion & Apparel,Growth,0.08,B. Hughes,2026-06-12
+40,ACC10039,Aurora Watches,Jewellery & Luxury,Growth,0.08,C. Patel,2022-11-24
+41,ACC10040,Nimbus Tech,Consumer Electronics,Growth,0.08,C. Patel,2019-05-13
+42,ACC10041,Thistle Medical Supplies,Healthcare & Pharmacy,Growth,0.08,E. Walsh,2024-07-17
+43,ACC10042,Umber Market,Online Marketplace,Growth,0.08,C. Patel,2025-06-23
+44,ACC10043,Alder Devices,Consumer Electronics,Growth,0.08,C. Patel,2025-11-03
+45,ACC10044,Oakridge Clothing Co,Fashion & Apparel,Growth,0.08,A. Okafor,2021-12-16
+46,ACC10045,Granite Digital,Consumer Electronics,Growth,0.08,A. Okafor,2021-12-23
+47,ACC10046,Dovetail Devices,Consumer Electronics,Growth,0.08,B. Hughes,2023-11-21
+48,ACC10047,Yarrow Motor Parts,Automotive Parts,Growth,0.08,E. Walsh,2023-06-08
+49,ACC10048,Willow Home,Home & Furniture,Growth,0.08,E. Walsh,2024-03-13
+50,ACC10049,Umber Office Supplies,Office & Business Supplies,Growth,0.08,D. Morrison,2021-05-26
+51,ACC10050,Umber Auto Spares,Automotive Parts,SME,0.0,D. Morrison,2022-09-13
+52,ACC10051,Alder Wellbeing,Healthcare & Pharmacy,SME,0.0,B. Hughes,2021-06-10
+53,ACC10052,Fenwick Stationers,Office & Business Supplies,SME,0.0,A. Okafor,2021-04-20
+54,ACC10053,Umber Clothing Co,Fashion & Apparel,SME,0.0,A. Okafor,2020-08-22
+55,ACC10054,Umber Outfitters,Fashion & Apparel,SME,0.0,B. Hughes,2025-07-11
+56,ACC10055,Rowan Clothing Co,Fashion & Apparel,SME,0.0,B. Hughes,2020-12-16
+57,ACC10056,Willow Business Direct,Office & Business Supplies,SME,0.0,A. Okafor,2021-04-25
+58,ACC10057,Oakridge Luxury,Jewellery & Luxury,SME,0.0,B. Hughes,2020-12-06
+59,ACC10058,Iris Apparel,Fashion & Apparel,SME,0.0,A. Okafor,2021-02-21
+60,ACC10059,Birch Home,Home & Furniture,SME,0.0,D. Morrison,2022-11-26
+61,ACC10060,Cobalt Outfitters,Fashion & Apparel,SME,0.0,E. Walsh,2023-04-24
+62,ACC10061,Pembrook Auto Spares,Automotive Parts,SME,0.0,D. Morrison,2020-02-21
+63,ACC10062,Umber Luxury,Jewellery & Luxury,SME,0.0,C. Patel,2022-09-30
+64,ACC10063,Dovetail Medical Supplies,Healthcare & Pharmacy,SME,0.0,C. Patel,2021-07-15
+65,ACC10064,Birch Devices,Consumer Electronics,SME,0.0,B. Hughes,2023-08-08
+66,ACC10065,Kestrel Performance,Automotive Parts,SME,0.0,A. Okafor,2022-03-24
+67,ACC10066,Rowan Health,Healthcare & Pharmacy,SME,0.0,C. Patel,2021-08-26
+68,ACC10067,Dovetail Clothing Co,Fashion & Apparel,SME,0.0,C. Patel,2026-02-12
+69,ACC10068,Sable Outfitters,Fashion & Apparel,SME,0.0,A. Okafor,2021-09-02
+70,ACC10069,Aurora Online,Online Marketplace,SME,0.0,C. Patel,2022-08-23
+71,ACC10070,Yarrow Market,Online Marketplace,SME,0.0,B. Hughes,2026-01-03
+72,ACC10071,Linden Motor Parts,Automotive Parts,SME,0.0,A. Okafor,2021-10-01
+73,ACC10072,Harbour Devices,Consumer Electronics,SME,0.0,D. Morrison,2020-01-08
+74,ACC10073,Zephyr Online,Online Marketplace,SME,0.0,C. Patel,2020-06-09
+75,ACC10074,Dovetail Office Supplies,Office & Business Supplies,SME,0.0,D. Morrison,2021-06-26
+76,ACC10075,Aurora Autocentre,Automotive Parts,SME,0.0,D. Morrison,2019-07-25
+77,ACC10076,Pembrook Jewellers,Jewellery & Luxury,SME,0.0,E. Walsh,2025-11-01
+78,ACC10077,Cobalt Tech,Consumer Electronics,SME,0.0,E. Walsh,2019-05-11
+79,ACC10078,Marlow Clothing Co,Fashion & Apparel,SME,0.0,D. Morrison,2019-10-10
+80,ACC10079,Cedar Direct,Online Marketplace,SME,0.0,E. Walsh,2021-10-21
+81,ACC10080,Iris Luxury,Jewellery & Luxury,SME,0.0,C. Patel,2020-06-16
+82,ACC10081,Aurora Tech,Consumer Electronics,SME,0.0,E. Walsh,2021-09-15
+83,ACC10082,Oakridge Devices,Consumer Electronics,SME,0.0,D. Morrison,2023-03-07
+84,ACC10083,Umber Living,Home & Furniture,SME,0.0,D. Morrison,2020-01-26
+85,ACC10084,Pembrook Apparel,Fashion & Apparel,SME,0.0,E. Walsh,2023-04-25
+86,ACC10085,Kestrel Market,Online Marketplace,SME,0.0,C. Patel,2025-06-24
+87,ACC10086,Bramble Workplace,Office & Business Supplies,SME,0.0,D. Morrison,2021-09-17
+88,ACC10087,Thistle Auto Spares,Automotive Parts,SME,0.0,B. Hughes,2019-11-07
+89,ACC10088,Vesper Goldsmiths,Jewellery & Luxury,SME,0.0,E. Walsh,2022-07-04
+90,ACC10089,Bramble Motor Parts,Automotive Parts,SME,0.0,D. Morrison,2021-11-10
+91,ACC10090,Sable Living,Home & Furniture,SME,0.0,D. Morrison,2025-12-14
+92,ACC10091,Dovetail Autocentre,Automotive Parts,SME,0.0,C. Patel,2024-01-29
+93,ACC10092,Rowan Apparel,Fashion & Apparel,SME,0.0,E. Walsh,2024-06-05
+94,ACC10093,Thistle Wellbeing,Healthcare & Pharmacy,SME,0.0,A. Okafor,2024-05-01
+95,ACC10094,Zephyr Apparel,Fashion & Apparel,SME,0.0,A. Okafor,2019-09-01
+96,ACC10095,Granite Jewellers,Jewellery & Luxury,SME,0.0,C. Patel,2019-10-28
+97,ACC10096,Marlow Electronics,Consumer Electronics,SME,0.0,D. Morrison,2019-12-10
+98,ACC10097,Yarrow Outfitters,Fashion & Apparel,SME,0.0,E. Walsh,2024-06-06
+99,ACC10098,Willow Apparel,Fashion & Apparel,SME,0.0,C. Patel,2026-05-18
+100,ACC10099,Aurora Living,Home & Furniture,SME,0.0,D. Morrison,2023-02-10
+101,ACC10100,Iris Fashion,Fashion & Apparel,SME,0.0,C. Patel,2025-08-06
+102,ACC10101,Alder Marketplace,Online Marketplace,SME,0.0,E. Walsh,2022-10-18
+103,ACC10102,Aurora Home,Home & Furniture,SME,0.0,D. Morrison,2021-11-24
+104,ACC10103,Ember Pharmacy,Healthcare & Pharmacy,SME,0.0,C. Patel,2023-09-28
+105,ACC10104,Willow Furniture,Home & Furniture,SME,0.0,E. Walsh,2020-06-22
+106,ACC10105,Cedar Outfitters,Fashion & Apparel,SME,0.0,A. Okafor,2022-12-01
+107,ACC10106,Birch Marketplace,Online Marketplace,SME,0.0,E. Walsh,2024-05-13
+108,ACC10107,Iris Goldsmiths,Jewellery & Luxury,SME,0.0,A. Okafor,2020-05-27
+109,ACC10108,Granite Office Supplies,Office & Business Supplies,SME,0.0,B. Hughes,2019-06-20
+110,ACC10109,Dovetail Outfitters,Fashion & Apparel,SME,0.0,E. Walsh,2024-09-01
+111,ACC10110,Yarrow Watches,Jewellery & Luxury,SME,0.0,D. Morrison,2022-03-13
+112,ACC10111,Willow Goldsmiths,Jewellery & Luxury,SME,0.0,E. Walsh,2019-11-28
+113,ACC10112,Marlow Marketplace,Online Marketplace,SME,0.0,D. Morrison,2020-08-13
+114,ACC10113,Marlow Home,Home & Furniture,SME,0.0,D. Morrison,2019-09-26
+115,ACC10114,Dovetail Jewellers,Jewellery & Luxury,SME,0.0,B. Hughes,2022-04-28
+116,ACC10115,Thistle Digital,Consumer Electronics,SME,0.0,A. Okafor,2025-08-12
+117,ACC10116,Pembrook Medical Supplies,Healthcare & Pharmacy,SME,0.0,A. Okafor,2020-08-07
+118,ACC10117,Pembrook Furniture,Home & Furniture,SME,0.0,B. Hughes,2023-11-09
+119,ACC10118,Cobalt Goldsmiths,Jewellery & Luxury,SME,0.0,A. Okafor,2023-05-09
+120,ACC10119,Marlow Apparel,Fashion & Apparel,SME,0.0,C. Patel,2021-03-27
+121,ACC10120,Willow Stationers,Office & Business Supplies,SME,0.0,D. Morrison,2026-05-04
+122,ACC10121,Bramble Marketplace,Online Marketplace,SME,0.0,E. Walsh,2024-01-20
+123,ACC10122,Aurora Clothing Co,Fashion & Apparel,SME,0.0,C. Patel,2021-10-11
+124,ACC10123,Cobalt Furniture,Home & Furniture,SME,0.0,E. Walsh,2022-08-14
+125,ACC10124,Umber Fashion,Fashion & Apparel,SME,0.0,E. Walsh,2021-10-25
+126,ACC10125,Oakridge Motor Parts,Automotive Parts,SME,0.0,E. Walsh,2025-04-19
+127,ACC10126,Bramble Digital,Consumer Electronics,SME,0.0,C. Patel,2024-04-22
+128,ACC10127,Granite Performance,Automotive Parts,SME,0.0,B. Hughes,2018-12-03
+129,ACC10128,Marlow Stationers,Office & Business Supplies,SME,0.0,E. Walsh,2022-02-13
+130,ACC10129,Linden Office Supplies,Office & Business Supplies,SME,0.0,B. Hughes,2020-03-25
+131,ACC10130,Kestrel Apparel,Fashion & Apparel,SME,0.0,C. Patel,2022-04-08
+132,ACC10131,Vesper Marketplace,Online Marketplace,SME,0.0,A. Okafor,2025-06-18
+133,ACC10132,Kestrel Devices,Consumer Electronics,SME,0.0,D. Morrison,2025-04-06
+134,ACC10133,Quill Clothing Co,Fashion & Apparel,SME,0.0,D. Morrison,2020-09-22
+135,ACC10134,Pembrook Living,Home & Furniture,SME,0.0,A. Okafor,2025-06-05
+136,ACC10135,Harbour Medical Supplies,Healthcare & Pharmacy,SME,0.0,B. Hughes,2020-08-15
+137,ACC10136,Zephyr Stationers,Office & Business Supplies,SME,0.0,C. Patel,2020-05-05
+138,ACC10137,Marlow Office Supplies,Office & Business Supplies,SME,0.0,C. Patel,2022-06-26
+139,ACC10138,Granite Devices,Consumer Electronics,SME,0.0,E. Walsh,2019-05-02
+140,ACC10139,Pembrook Direct,Online Marketplace,SME,0.0,B. Hughes,2020-12-31

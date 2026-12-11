@@ -1,0 +1,67 @@
+/// Delivery products sold to business customers.
+table Service
+
+	column ServiceKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: ServiceKey
+
+	column Service
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Service
+
+	column 'Service Family'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ServiceFamily
+
+	column 'List Price'
+		dataType: decimal
+		formatString: £#,0.00
+		summarizeBy: none
+		sourceColumn: BasePriceGBP
+
+	column 'Timed Window'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: TimedWindow
+
+	column 'Is Secure'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: IsSecure
+
+	column 'SLA Days'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: SLADays
+
+	column 'Is Timed'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: IsTimed
+
+	/// Refunded as an SLA credit when a timed window is missed.
+	column 'Timed Surcharge'
+		dataType: decimal
+		formatString: £#,0.00
+		summarizeBy: none
+		sourceColumn: TimedSurchargeGBP
+
+	partition Service = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "dim_service.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"ServiceKey", Int64.Type}, {"Service", type text}, {"ServiceFamily", type text}, {"BasePriceGBP", Currency.Type}, {"TimedWindow", type text}, {"IsSecure", Int64.Type}, {"SLADays", Int64.Type}, {"IsTimed", type logical}, {"TimedSurchargeGBP", Currency.Type}}, "en-GB")
+				in
+					Typed

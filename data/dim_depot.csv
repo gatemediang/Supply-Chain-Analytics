@@ -1,0 +1,31 @@
+DepotKey,DepotCode,Depot,Region,PostcodeArea,Latitude,Longitude,InHouseVans,IsRemoteService,RegionKey,Nation,InHouseDailyCapacity,DepotManager
+1,LON-PR,London Park Royal,London,NW,51.53,-0.27,3,0,1,England,165,Manager LON-PR
+2,LON-DT,London Dartford,London,DA,51.45,0.22,2,0,1,England,110,Manager LON-DT
+3,LON-EN,London Enfield,London,EN,51.65,-0.08,2,0,1,England,110,Manager LON-EN
+4,SE-CR,Crawley,South East,RH,51.11,-0.19,2,0,2,England,110,Manager SE-CR
+5,SE-RD,Reading,South East,RG,51.45,-0.98,2,0,2,England,110,Manager SE-RD
+6,SE-SO,Southampton,South East,SO,50.91,-1.4,2,0,2,England,110,Manager SE-SO
+7,SE-MA,Maidstone,South East,ME,51.27,0.52,1,0,2,England,55,Manager SE-MA
+8,SW-BR,Bristol Avonmouth,South West,BS,51.5,-2.7,2,0,3,England,110,Manager SW-BR
+9,SW-EX,Exeter,South West,EX,50.72,-3.53,1,0,3,England,55,Manager SW-EX
+10,MID-BC,Birmingham Central,Midlands,B,52.48,-1.89,3,0,4,England,165,Manager MID-BC
+11,MID-CV,Coventry,Midlands,CV,52.41,-1.51,2,0,4,England,110,Manager MID-CV
+12,MID-NT,Nottingham,Midlands,NG,52.95,-1.15,2,0,4,England,110,Manager MID-NT
+13,MID-LE,Leicester,Midlands,LE,52.64,-1.13,1,0,4,England,55,Manager MID-LE
+14,EE-CB,Cambridge,East of England,CB,52.21,0.12,1,0,5,England,55,Manager EE-CB
+15,EE-IP,Ipswich,East of England,IP,52.06,1.16,1,0,5,England,55,Manager EE-IP
+16,NW-MC,Manchester Trafford,North West,M,53.46,-2.32,2,0,6,England,110,Manager NW-MC
+17,NW-LV,Liverpool,North West,L,53.41,-2.98,2,0,6,England,110,Manager NW-LV
+18,NW-PR,Preston,North West,PR,53.76,-2.7,1,0,6,England,55,Manager NW-PR
+19,YNE-LD,Leeds,Yorkshire & North East,LS,53.8,-1.55,2,0,7,England,110,Manager YNE-LD
+20,YNE-SH,Sheffield,Yorkshire & North East,S,53.38,-1.47,1,0,7,England,55,Manager YNE-SH
+21,YNE-NC,Newcastle,Yorkshire & North East,NE,54.98,-1.61,2,0,7,England,110,Manager YNE-NC
+22,WAL-CF,Cardiff,Wales,CF,51.48,-3.18,1,0,8,Wales,55,Manager WAL-CF
+23,WAL-SW,Swansea,Wales,SA,51.62,-3.94,1,0,8,Wales,55,Manager WAL-SW
+24,SCO-GL,Glasgow,Scotland Central,G,55.86,-4.25,2,0,9,Scotland,110,Manager SCO-GL
+25,SCO-ED,Edinburgh,Scotland Central,EH,55.95,-3.19,2,0,9,Scotland,110,Manager SCO-ED
+26,SCO-AB,Aberdeen,Highlands & Islands,AB,57.15,-2.09,1,1,10,Scotland,55,Manager SCO-AB
+27,SCO-IV,Inverness,Highlands & Islands,IV,57.48,-4.22,1,1,10,Scotland,55,Manager SCO-IV
+28,NI-BF,Belfast,Northern Ireland,BT,54.6,-5.93,1,1,11,Northern Ireland,55,Manager NI-BF
+29,NI-LD,Derry/Londonderry,Northern Ireland,BT,55.0,-7.31,1,1,11,Northern Ireland,55,Manager NI-LD
+30,NW-CA,Carlisle,North West,CA,54.89,-2.94,1,0,6,England,55,Manager NW-CA

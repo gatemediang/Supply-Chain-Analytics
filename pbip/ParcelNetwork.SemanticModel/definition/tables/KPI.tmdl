@@ -1,0 +1,790 @@
+/// Home of every explicit measure, organised in numbered display folders.
+table KPI
+
+	/// Parcels collected.
+	measure Parcels = COUNTROWS ( Parcels )
+		formatString: #,0
+		displayFolder: 1. Volume
+
+	/// Operating days with activity in the current filter context.
+	measure 'Operating Days' = DISTINCTCOUNT ( 'Depot Capacity'[DateKey] )
+		formatString: #,0
+		displayFolder: 1. Volume
+
+	/// Parcels per operating day.
+	measure 'Avg Daily Parcels' = DIVIDE ( [Parcels], [Operating Days] )
+		formatString: #,0
+		displayFolder: 1. Volume
+
+	/// Parcels in the same period last year.
+	measure 'Parcels PY' = CALCULATE ( [Parcels], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: 1. Volume
+
+	/// Year-on-year change. Blank where there is no prior-year data (Year 1).
+	measure 'Parcels YoY %' =
+			-- Blank when the selection spans more than a year: comparing two years with one is meaningless.
+			VAR _py = [Parcels PY]
+			VAR _span = DATEDIFF ( MIN ( 'Date'[Date] ), MAX ( 'Date'[Date] ), DAY )
+			RETURN
+			    IF ( NOT ISBLANK ( _py ) && _span <= 366, DIVIDE ( [Parcels] - _py, _py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1. Volume
+
+	/// Customers that sent at least one parcel.
+	measure 'Active Customers' = DISTINCTCOUNT ( Parcels[CustomerKey] )
+		formatString: #,0
+		displayFolder: 1. Volume
+
+	/// Delivered on or before the SLA due date at the first time of asking, undamaged.
+	measure 'On-Time Parcels' = SUM ( Parcels[Is On Time] )
+		formatString: #,0
+		displayFolder: 2. Service Quality
+
+	/// Parcels that missed the SLA.
+	measure 'Late Parcels' = [Parcels] - [On-Time Parcels]
+		formatString: #,0
+		displayFolder: 2. Service Quality
+
+	/// OTD: on-time parcels / parcels collected. Headline service KPI.
+	measure 'On-Time Delivery %' = DIVIDE ( [On-Time Parcels], [Parcels] )
+		formatString: 0.0%
+		displayFolder: 2. Service Quality
+
+	/// Gap to the 95% OTD target, in percentage points.
+	measure 'OTD vs Target (pts)' = [On-Time Delivery %] - [OTD Target %]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Service Quality
+
+	/// FADR: delivered at the first attempt. The 'yield' of a delivery network.
+	measure 'First-Attempt Delivery %' = DIVIDE ( SUM ( Parcels[Is First Attempt Success] ), [Parcels] )
+		formatString: 0.0%
+		displayFolder: 2. Service Quality
+
+	/// Parcels that needed more than one attempt or were not delivered.
+	measure 'Failed First Attempts' = CALCULATE ( [Parcels], KEEPFILTERS ( Parcels[FailureReasonKey] <> 0 ) )
+		formatString: #,0
+		displayFolder: 2. Service Quality
+
+	/// Share of failures the network caused (missorts, van capacity, bad address capture).
+	measure 'Controllable Failure Share %' =
+			DIVIDE (
+			    CALCULATE ( [Failed First Attempts], KEEPFILTERS ( 'Failure Reason'[Is Controllable] = 1 ) ),
+			    [Failed First Attempts]
+			)
+		formatString: 0.0%
+		displayFolder: 2. Service Quality
+
+	/// Timed services (Pre-10:30, Pre-12, Saturday) delivered inside the window.
+	measure 'Timed Window Hit %' =
+			DIVIDE (
+			    CALCULATE ( [Parcels], KEEPFILTERS ( Parcels[Is Timed Window Met] = 1 ) ),
+			    CALCULATE ( [Parcels], KEEPFILTERS ( Parcels[Is Timed Window Met] >= 0 ) )
+			)
+		formatString: 0.0%
+		displayFolder: 2. Service Quality
+
+	/// Damaged parcels per 10,000 collected.
+	measure 'Damaged per 10k' = DIVIDE ( CALCULATE ( [Parcels], KEEPFILTERS ( Parcels[OutcomeKey] = 2 ) ), [Parcels] ) * 10000
+		formatString: 0.0
+		displayFolder: 2. Service Quality
+
+	/// Parcels lost in the network per 10,000 collected.
+	measure 'Lost per 10k' = DIVIDE ( CALCULATE ( [Parcels], KEEPFILTERS ( Parcels[OutcomeKey] = 4 ) ), [Parcels] ) * 10000
+		formatString: 0.0
+		displayFolder: 2. Service Quality
+
+	/// Delivery attempts per parcel.
+	measure 'Avg Attempts' = AVERAGE ( Parcels[Attempts] )
+		formatString: 0.00
+		displayFolder: 2. Service Quality
+
+	/// On-time delivery in the same period last year.
+	measure 'OTD PY' = CALCULATE ( [On-Time Delivery %], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: 0.0%
+		displayFolder: 2. Service Quality
+
+	/// RAG colour for conditional formatting: green on target, amber within 2 pts, red below.
+	measure 'OTD Status Colour' =
+			VAR _otd = [On-Time Delivery %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _otd ), BLANK (),
+			        _otd >= [OTD Target %], "#1B7F5B",
+			        _otd >= [OTD Target %] - 0.02, "#C98A00",
+			        "#C2410C"
+			    )
+		displayFolder: 2. Service Quality
+
+	/// Background tint for OTD heatmaps: within 1 pt of target green, 3 pts amber, 5 pts orange, worse red.
+	measure 'OTD Heat Colour' =
+			VAR _otd = [On-Time Delivery %]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _otd ), BLANK (),
+			        _otd >= [OTD Target %] - 0.01, "#CFEBDD",
+			        _otd >= [OTD Target %] - 0.03, "#FCEBC2",
+			        _otd >= [OTD Target %] - 0.05, "#F8D2BE",
+			        "#EFA48A"
+			    )
+		displayFolder: 2. Service Quality
+
+	/// Net revenue after contract discounts.
+	measure Revenue = SUM ( Parcels[Revenue] )
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Final-mile drop cost plus trunking, hub and IT cost per parcel.
+	measure 'Delivery Cost' = SUM ( Parcels[Delivery Cost] )
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Cost of extra delivery attempts.
+	measure 'Rework Cost' = SUM ( Parcels[Rework Cost] )
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Damage and loss claims plus return handling.
+	measure 'Claims Cost' = SUM ( Parcels[Claim Cost] )
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Timed surcharges refunded after a missed window.
+	measure 'SLA Credits' = SUM ( Parcels[SLA Credit] )
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Money spent because something went wrong: rework, claims and credits.
+	measure 'Cost of Poor Quality' = [Rework Cost] + [Claims Cost] + [SLA Credits]
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Total cost of serving the parcels.
+	measure 'Cost to Serve' = [Delivery Cost] + [Cost of Poor Quality]
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Revenue less cost to serve.
+	measure Contribution = [Revenue] - [Cost to Serve]
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Contribution / revenue.
+	measure 'Contribution Margin %' = DIVIDE ( [Contribution], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 3. Financial
+
+	/// Headline unit cost before failures: the number a rate card is compared on.
+	measure 'Delivery Cost per Parcel' = DIVIDE ( [Delivery Cost], [Parcels] )
+		formatString: £#,0.00
+		displayFolder: 3. Financial
+
+	/// Average net revenue per parcel.
+	measure 'Revenue per Parcel' = DIVIDE ( [Revenue], [Parcels] )
+		formatString: £#,0.00
+		displayFolder: 3. Financial
+
+	/// Cost to serve per parcel.
+	measure 'Cost per Parcel' = DIVIDE ( [Cost to Serve], [Parcels] )
+		formatString: £#,0.00
+		displayFolder: 3. Financial
+
+	/// Quality-adjusted unit cost: what each successful, on-time delivery really costs.
+	measure 'Cost per On-Time Delivery' = DIVIDE ( [Cost to Serve], [On-Time Parcels] )
+		formatString: £#,0.00
+		displayFolder: 3. Financial
+
+	/// Cost of poor quality as a share of revenue.
+	measure 'CoPQ % of Revenue' = DIVIDE ( [Cost of Poor Quality], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 3. Financial
+
+	/// Revenue in the same period last year.
+	measure 'Revenue PY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: £#,0
+		displayFolder: 3. Financial
+
+	/// Year-on-year revenue growth.
+	measure 'Revenue YoY %' =
+			-- Blank when the selection spans more than a year: comparing two years with one is meaningless.
+			VAR _py = [Revenue PY]
+			VAR _span = DATEDIFF ( MIN ( 'Date'[Date] ), MAX ( 'Date'[Date] ), DAY )
+			RETURN
+			    IF ( NOT ISBLANK ( _py ) && _span <= 366, DIVIDE ( [Revenue] - _py, _py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3. Financial
+
+	/// Parcels assigned to depots for delivery.
+	measure 'Demand (Parcels Assigned)' = SUM ( 'Depot Capacity'[Parcels Assigned] )
+		formatString: #,0
+		displayFolder: 4. Capacity
+
+	/// In-house vans x stops per van-day.
+	measure 'In-House Capacity' = SUM ( 'Depot Capacity'[In-House Capacity] )
+		formatString: #,0
+		displayFolder: 4. Capacity
+
+	/// Share of in-house van capacity used.
+	measure 'Fleet Utilisation %' = DIVIDE ( SUM ( 'Depot Capacity'[In-House Parcels] ), [In-House Capacity] )
+		formatString: 0.0%
+		displayFolder: 4. Capacity
+
+	/// Above 100% means overflow to subcontractors.
+	measure 'Demand vs Capacity %' = DIVIDE ( [Demand (Parcels Assigned)], [In-House Capacity] )
+		formatString: 0.0%
+		displayFolder: 4. Capacity
+
+	/// Share of parcels delivered by subcontractors.
+	measure 'Subcontract Share %' = DIVIDE ( SUM ( 'Depot Capacity'[Subcontract Parcels] ), [Demand (Parcels Assigned)] )
+		formatString: 0.0%
+		displayFolder: 4. Capacity
+
+	/// Depot-days where demand exceeded the in-house fleet.
+	measure 'Overflow Depot-Days' = COUNTROWS ( FILTER ( 'Depot Capacity', 'Depot Capacity'[Subcontract Parcels] > 0 ) )
+		formatString: #,0
+		displayFolder: 4. Capacity
+
+	/// Share of depot-days that needed subcontract capacity.
+	measure 'Overflow Day Share %' = DIVIDE ( [Overflow Depot-Days], COUNTROWS ( 'Depot Capacity' ) )
+		formatString: 0.0%
+		displayFolder: 4. Capacity
+
+	/// Parcels per day sent to subcontractors.
+	measure 'Avg Daily Overflow' = DIVIDE ( SUM ( 'Depot Capacity'[Subcontract Parcels] ), [Operating Days] )
+		formatString: #,0
+		displayFolder: 4. Capacity
+
+	/// Unused in-house stops per day, summed across the depots in context.
+	measure 'Avg Daily Spare Capacity' =
+			DIVIDE (
+			    SUMX (
+			        'Depot Capacity',
+			        'Depot Capacity'[In-House Capacity] - 'Depot Capacity'[In-House Parcels]
+			    ),
+			    [Operating Days]
+			)
+		formatString: #,0
+		displayFolder: 4. Capacity
+
+	/// Average in-house vans deployed per day.
+	measure 'Avg In-House Vans' = DIVIDE ( SUM ( 'Depot Capacity'[In-House Vans] ), [Operating Days] )
+		formatString: #,0.0
+		displayFolder: 4. Capacity
+
+	/// Driver and van cost of the in-house fleet.
+	measure 'Fleet Fixed Cost' = SUM ( 'Depot Capacity'[In-House Fixed Cost] )
+		formatString: £#,0
+		displayFolder: 4. Capacity
+
+	/// Parcels delivered by subcontract carriers.
+	measure 'Subcontract Parcels' = CALCULATE ( [Parcels], KEEPFILTERS ( Carrier[Carrier Type] = "Subcontract" ) )
+		formatString: #,0
+		displayFolder: 5. Carrier
+
+	/// On-time delivery for the in-house fleet.
+	measure 'In-House OTD %' = CALCULATE ( [On-Time Delivery %], KEEPFILTERS ( Carrier[Carrier Type] = "In-House" ) )
+		formatString: 0.0%
+		displayFolder: 5. Carrier
+
+	/// On-time delivery for subcontract carriers.
+	measure 'Subcontract OTD %' = CALCULATE ( [On-Time Delivery %], KEEPFILTERS ( Carrier[Carrier Type] = "Subcontract" ) )
+		formatString: 0.0%
+		displayFolder: 5. Carrier
+
+	/// How far subcontractors trail the in-house fleet.
+	measure 'Subcontract OTD Gap (pts)' = [Subcontract OTD %] - [In-House OTD %]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5. Carrier
+
+	/// Most recent collection date in the data.
+	measure 'Last Data Date' =
+			VAR _k = CALCULATE ( MAX ( Parcels[CollectionDateKey] ), REMOVEFILTERS () )
+			RETURN
+			    DATE ( INT ( _k / 10000 ), MOD ( INT ( _k / 100 ), 100 ), MOD ( _k, 100 ) )
+		formatString: dd mmm yyyy
+		displayFolder: 6. Customer Risk
+
+	/// Parcels in the last 90 days of data. Ignores the date slicer.
+	measure 'Parcels L90D' =
+			CALCULATE (
+			    [Parcels],
+			    REMOVEFILTERS ( 'Date' ),
+			    DATESINPERIOD ( 'Date'[Date], [Last Data Date], -90, DAY )
+			)
+		formatString: #,0
+		displayFolder: 6. Customer Risk
+
+	/// Same 90 days one year earlier, so seasonality cancels out.
+	measure 'Parcels L90D LY' =
+			CALCULATE (
+			    [Parcels],
+			    REMOVEFILTERS ( 'Date' ),
+			    DATESINPERIOD ( 'Date'[Date], EDATE ( [Last Data Date], -12 ), -90, DAY )
+			)
+		formatString: #,0
+		displayFolder: 6. Customer Risk
+
+	/// Last-90-day volume vs the same 90 days last year.
+	measure 'Volume Change L90D YoY %' =
+			VAR _ly = [Parcels L90D LY]
+			RETURN
+			    IF ( _ly > 0, DIVIDE ( [Parcels L90D] - _ly, _ly ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 6. Customer Risk
+
+	/// On-time delivery over the last 90 days of data.
+	measure 'OTD L90D' =
+			CALCULATE (
+			    [On-Time Delivery %],
+			    REMOVEFILTERS ( 'Date' ),
+			    DATESINPERIOD ( 'Date'[Date], [Last Data Date], -90, DAY )
+			)
+		formatString: 0.0%
+		displayFolder: 6. Customer Risk
+
+	/// Revenue over the last 12 months of data.
+	measure 'Revenue L12M' =
+			CALCULATE (
+			    [Revenue],
+			    REMOVEFILTERS ( 'Date' ),
+			    DATESINPERIOD ( 'Date'[Date], [Last Data Date], -12, MONTH )
+			)
+		formatString: £#,0
+		displayFolder: 6. Customer Risk
+
+	/// Last-90-day OTD of all customers in the current region filter: the benchmark an account is judged against.
+	measure 'Benchmark OTD L90D' = CALCULATE ( [OTD L90D], REMOVEFILTERS ( Customer ) )
+		formatString: 0.0%
+		displayFolder: 6. Customer Risk
+
+	/// 1 when an account (300+ parcels in 90 days) runs 3 pts below benchmark OTD or is down more than 10% YoY.
+	measure 'Is At Risk' =
+			-- Flag accounts big enough to matter (300+ parcels in 90 days) whose service has fallen
+			-- 3 pts below the benchmark, or whose volume is down more than 10% on the same 90 days last year.
+			VAR _otd = [OTD L90D]
+			VAR _chg = [Volume Change L90D YoY %]
+			RETURN
+			    IF (
+			        [Parcels L90D] >= 300
+			            && NOT ISBLANK ( [Parcels L90D LY] )
+			            && ( _otd < [Benchmark OTD L90D] - 0.03 || _chg < -0.10 ),
+			        1,
+			        0
+			    )
+		formatString: 0
+		displayFolder: 6. Customer Risk
+
+	/// Why the account is flagged.
+	measure 'At-Risk Reason' =
+			VAR _svc = [OTD L90D] < [Benchmark OTD L90D] - 0.03
+			VAR _vol = [Volume Change L90D YoY %] < -0.10
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        [Is At Risk] = 0, BLANK (),
+			        _svc && _vol, "Service and volume",
+			        _svc, "Service below benchmark",
+			        "Volume falling"
+			    )
+		displayFolder: 6. Customer Risk
+
+	/// Accounts flagged at risk.
+	measure 'At-Risk Accounts' = SUMX ( VALUES ( Customer[CustomerKey] ), [Is At Risk] )
+		formatString: #,0
+		displayFolder: 6. Customer Risk
+
+	/// Last-12-month revenue of at-risk accounts.
+	measure 'Revenue at Risk' =
+			SUMX (
+			    VALUES ( Customer[CustomerKey] ),
+			    IF ( [Is At Risk] = 1, [Revenue L12M] )
+			)
+		formatString: £#,0
+		displayFolder: 6. Customer Risk
+
+	/// Revenue concentration in the 10 largest accounts.
+	measure 'Top 10 Customer Revenue Share' =
+			VAR _top =
+			    TOPN ( 10, VALUES ( Customer[CustomerKey] ), [Revenue], DESC )
+			RETURN
+			    DIVIDE ( CALCULATE ( [Revenue], KEEPFILTERS ( _top ) ), [Revenue] )
+		formatString: 0.0%
+		displayFolder: 6. Customer Risk
+
+	/// Network on-time delivery target.
+	measure 'OTD Target %' = 0.95
+		formatString: 0.0%
+		displayFolder: 9. Targets & Assumptions
+
+	/// First-attempt delivery target.
+	measure 'FADR Target %' = 0.96
+		formatString: 0.0%
+		displayFolder: 9. Targets & Assumptions
+
+	/// Contribution margin target.
+	measure 'Margin Target %' = 0.20
+		formatString: 0.0%
+		displayFolder: 9. Targets & Assumptions
+
+	/// Cost of each failed attempt (re-route, contact centre). Used in the sourcing model.
+	measure 'Redelivery Cost per Attempt' = 2.10
+		formatString: £#,0.00
+		displayFolder: 9. Targets & Assumptions
+
+	/// 8-week forecast, seasonal naive x trailing 13-week YoY growth.
+	measure 'Forecast Parcels' = CALCULATE ( SUM ( 'Volume Forecast'[Weekly Parcels] ), KEEPFILTERS ( 'Volume Forecast'[Scenario] = "Forecast" ) )
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// Lower bound of the 80% interval (from backtest errors).
+	measure 'Forecast Lower 80' = CALCULATE ( SUM ( 'Volume Forecast'[Lower 80] ), KEEPFILTERS ( 'Volume Forecast'[Scenario] = "Forecast" ) )
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// Upper bound of the 80% interval.
+	measure 'Forecast Upper 80' = CALCULATE ( SUM ( 'Volume Forecast'[Upper 80] ), KEEPFILTERS ( 'Volume Forecast'[Scenario] = "Forecast" ) )
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// Actual complete-week parcels.
+	measure 'Actual Weekly Parcels' = CALCULATE ( SUM ( 'Volume Forecast'[Weekly Parcels] ), KEEPFILTERS ( 'Volume Forecast'[Scenario] = "Actual" ) )
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// What the method would have forecast for the last 8 actual weeks.
+	measure 'Backtest Parcels' = CALCULATE ( SUM ( 'Volume Forecast'[Weekly Parcels] ), KEEPFILTERS ( 'Volume Forecast'[Scenario] = "Backtest" ) )
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// Mean absolute % error of the backtest, by week, at the current region filter.
+	measure 'Backtest MAPE' =
+			VAR _weeks =
+			    CALCULATETABLE (
+			        VALUES ( 'Volume Forecast'[WeekStartKey] ),
+			        'Volume Forecast'[Scenario] = "Backtest"
+			    )
+			RETURN
+			    AVERAGEX (
+			        _weeks,
+			        VAR _a = [Actual Weekly Parcels]
+			        VAR _f = [Backtest Parcels]
+			        RETURN DIVIDE ( ABS ( _f - _a ), _a )
+			    )
+		formatString: 0.0%
+		displayFolder: 7. Forecast
+
+	/// In-house stops per day on the last data date.
+	measure 'Current Daily Capacity' =
+			VAR _last = [Last Data Date]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Depot Capacity'[In-House Capacity] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        'Date'[Date] = _last
+			    )
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// Busiest forecast week / 5.4 weekday-equivalent days (Saturday runs at about 40% of a weekday).
+	measure 'Forecast Peak Daily Parcels' =
+			VAR _weeks =
+			    CALCULATETABLE (
+			        VALUES ( 'Volume Forecast'[WeekStartKey] ),
+			        'Volume Forecast'[Scenario] = "Forecast",
+			        REMOVEFILTERS ( 'Date' )
+			    )
+			RETURN
+			    MAXX ( _weeks, CALCULATE ( [Forecast Parcels], REMOVEFILTERS ( 'Date' ) ) ) / 5.4
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// Parcels per day the current fleet cannot carry in the busiest forecast week: the volume to source.
+	measure 'Forecast Peak Daily Overflow' = MAX ( 0, [Forecast Peak Daily Parcels] - [Current Daily Capacity] )
+		formatString: #,0
+		displayFolder: 7. Forecast
+
+	/// What-if: extra parcels per day to source.
+	measure 'Scenario Daily Parcels' = SELECTEDVALUE ( 'Additional Daily Parcels'[Additional Daily Parcels], 120 )
+		formatString: #,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Operating days the extra capacity is needed for.
+	measure 'Scenario Horizon Days' = SELECTEDVALUE ( 'Contract Horizon'[Operating Days], 151 )
+		formatString: #,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Van type chosen in the slicer; defaults to the diesel van when none or several are selected.
+	measure 'Selected Van Type Key' = SELECTEDVALUE ( 'Fleet Cost Estimates'[VanTypeKey], 1 )
+		formatString: 0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Stops per van-day for the selected van type.
+	measure 'Van Drops per Day' =
+			VAR _k = [Selected Van Type Key]
+			RETURN
+			    CALCULATE (
+			        MAX ( 'Fleet Cost Estimates'[Drops per Van Day] ),
+			        REMOVEFILTERS ( 'Fleet Cost Estimates' ),
+			        'Fleet Cost Estimates'[VanTypeKey] = _k
+			    )
+		formatString: 0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Driver plus van cost per operating day for the selected van type.
+	measure 'Van Day Cost' =
+			VAR _k = [Selected Van Type Key]
+			RETURN
+			    CALCULATE (
+			        MAX ( 'Fleet Cost Estimates'[Van Day Cost] ),
+			        REMOVEFILTERS ( 'Fleet Cost Estimates' ),
+			        'Fleet Cost Estimates'[VanTypeKey] = _k
+			    )
+		formatString: £#,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// One-off cost per extra van for the selected van type.
+	measure 'Van Onboarding Cost' =
+			VAR _k = [Selected Van Type Key]
+			RETURN
+			    CALCULATE (
+			        MAX ( 'Fleet Cost Estimates'[Onboarding Cost per Van] ),
+			        REMOVEFILTERS ( 'Fleet Cost Estimates' ),
+			        'Fleet Cost Estimates'[VanTypeKey] = _k
+			    )
+		formatString: £#,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Fuel or energy per stop for the selected van type.
+	measure 'Van Variable Cost per Drop' =
+			VAR _k = [Selected Van Type Key]
+			RETURN
+			    CALCULATE (
+			        MAX ( 'Fleet Cost Estimates'[Variable Cost per Drop] ),
+			        REMOVEFILTERS ( 'Fleet Cost Estimates' ),
+			        'Fleet Cost Estimates'[VanTypeKey] = _k
+			    )
+		formatString: £#,0.00
+		displayFolder: 8. Sourcing Scenario
+
+	/// Depot overhead uplift on van-day cost (the old Machine_Fixed_Overhead_Rate).
+	measure 'Depot Overhead Rate' =
+			VAR _k = [Selected Van Type Key]
+			RETURN
+			    CALCULATE (
+			        MAX ( 'Fleet Cost Estimates'[Depot Overhead Rate] ),
+			        REMOVEFILTERS ( 'Fleet Cost Estimates' ),
+			        'Fleet Cost Estimates'[VanTypeKey] = _k
+			    )
+		formatString: 0%
+		displayFolder: 8. Sourcing Scenario
+
+	/// Volume being evaluated: the curve point on the cost curve, the what-if value elsewhere.
+	measure 'Scenario Volume' =
+			-- One measure serves the KPI cards and the cost curve. The original case study used two
+			-- copies of the formula (one per table) that drifted apart: the curve ignored yield.
+			IF (
+			    ISFILTERED ( 'Volume Curve'[Daily Parcels] ) && HASONEVALUE ( 'Volume Curve'[Daily Parcels] ),
+			    VALUES ( 'Volume Curve'[Daily Parcels] ),
+			    [Scenario Daily Parcels]
+			)
+		formatString: #,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Average spare in-house stops per day over the last 13 weeks, for the selected region.
+	measure 'Baseline Spare Capacity' =
+			VAR _last = [Last Data Date]
+			RETURN
+			    CALCULATE (
+			        [Avg Daily Spare Capacity],
+			        REMOVEFILTERS ( 'Date' ),
+			        DATESINPERIOD ( 'Date'[Date], _last, -91, DAY )
+			    )
+		formatString: #,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// In-house first-attempt rate, last 12 months, selected region.
+	measure 'Baseline In-House FADR' =
+			VAR _last = [Last Data Date]
+			RETURN
+			    CALCULATE (
+			        [First-Attempt Delivery %],
+			        REMOVEFILTERS ( 'Date' ),
+			        DATESINPERIOD ( 'Date'[Date], _last, -12, MONTH ),
+			        REMOVEFILTERS ( Carrier ),
+			        Carrier[Carrier Type] = "In-House"
+			    )
+		formatString: 0.0%
+		displayFolder: 8. Sourcing Scenario
+
+	/// Vans to lease after using existing spare capacity.
+	measure 'Extra Vans Required' =
+			VAR _vol = [Scenario Volume]
+			VAR _spare = [Baseline Spare Capacity]
+			VAR _drops = [Van Drops per Day]
+			RETURN
+			    IF ( HASONEVALUE ( Region[Region] ), ROUNDUP ( DIVIDE ( MAX ( 0, _vol - _spare ), _drops ), 0 ) )
+		formatString: 0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Total cost over the horizon to carry the scenario volume with in-house vans.
+	measure 'Make Full Cost' =
+			-- MAKE: use spare in-house capacity first, lease whole vans for the rest.
+			-- Fixes vs the original: overhead rate is now applied; quality cost uses measured FADR.
+			VAR _vol = [Scenario Volume]
+			VAR _days = [Scenario Horizon Days]
+			VAR _vans = [Extra Vans Required]
+			VAR _vanDay = [Van Day Cost]
+			VAR _onboard = [Van Onboarding Cost]
+			VAR _var = [Van Variable Cost per Drop]
+			VAR _ovh = [Depot Overhead Rate]
+			VAR _fadr = [Baseline In-House FADR]
+			VAR _fail = _vol * _days * ( 1 - _fadr ) * [Redelivery Cost per Attempt]
+			RETURN
+			    IF (
+			        HASONEVALUE ( Region[Region] ),
+			        _vans * ( _vanDay * _days * ( 1 + _ovh ) + _onboard )
+			            + _vol * _days * _var
+			            + _fail
+			    )
+		formatString: £#,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Total cost over the horizon of the cheapest qualifying subcontract quote.
+	measure 'Buy Full Cost' =
+			-- BUY: cheapest qualifying subcontract quote for the region, quality-adjusted by that
+			-- carrier's measured first-attempt rate (the 'yield' of the original model).
+			VAR _vol = [Scenario Volume]
+			VAR _days = [Scenario Horizon Days]
+			VAR _redeliver = [Redelivery Cost per Attempt]
+			VAR _last = [Last Data Date]
+			VAR _quotes =
+			    FILTER ( 'Carrier Rate Cards', 'Carrier Rate Cards'[Min Daily Volume] <= _vol )
+			RETURN
+			    IF (
+			        HASONEVALUE ( Region[Region] ),
+			        MINX (
+			            _quotes,
+			            VAR _ck = 'Carrier Rate Cards'[CarrierKey]
+			            VAR _fadr =
+			                CALCULATE (
+			                    [First-Attempt Delivery %],
+			                    REMOVEFILTERS ( 'Date' ),
+			                    DATESINPERIOD ( 'Date'[Date], _last, -12, MONTH ),
+			                    REMOVEFILTERS ( Region ),
+			                    REMOVEFILTERS ( Carrier ),
+			                    Carrier[CarrierKey] = _ck
+			                )
+			            RETURN
+			                'Carrier Rate Cards'[Onboarding Fee]
+			                    + _vol * _days * 'Carrier Rate Cards'[Rate per Drop]
+			                    + _vol * _days * ( 1 - _fadr ) * _redeliver
+			        )
+			    )
+		formatString: £#,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Carrier and quote behind the Buy cost.
+	measure 'Best Carrier Quote' =
+			VAR _vol = [Scenario Volume]
+			VAR _days = [Scenario Horizon Days]
+			VAR _best = [Buy Full Cost]
+			VAR _redeliver = [Redelivery Cost per Attempt]
+			VAR _last = [Last Data Date]
+			VAR _scored =
+			    ADDCOLUMNS (
+			        FILTER ( 'Carrier Rate Cards', 'Carrier Rate Cards'[Min Daily Volume] <= _vol ),
+			        "@cost",
+			            VAR _ck = 'Carrier Rate Cards'[CarrierKey]
+			            VAR _fadr =
+			                CALCULATE (
+			                    [First-Attempt Delivery %],
+			                    REMOVEFILTERS ( 'Date' ),
+			                    DATESINPERIOD ( 'Date'[Date], _last, -12, MONTH ),
+			                    REMOVEFILTERS ( Region ),
+			                    REMOVEFILTERS ( Carrier ),
+			                    Carrier[CarrierKey] = _ck
+			                )
+			            RETURN
+			                'Carrier Rate Cards'[Onboarding Fee]
+			                    + _vol * _days * 'Carrier Rate Cards'[Rate per Drop]
+			                    + _vol * _days * ( 1 - _fadr ) * _redeliver
+			    )
+			VAR _top = TOPN ( 1, _scored, [@cost], ASC )
+			RETURN
+			    MAXX ( _top, RELATED ( Carrier[Carrier] ) & " (" & 'Carrier Rate Cards'[Quote ID] & ")" )
+		displayFolder: 8. Sourcing Scenario
+
+	/// Cheaper sourcing option for the scenario. Ties go to MAKE (service quality is higher).
+	measure 'Sourcing Recommendation' =
+			VAR _make = [Make Full Cost]
+			VAR _buy = [Buy Full Cost]
+			VAR _vans = [Extra Vans Required]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT HASONEVALUE ( Region[Region] ), "Select one region",
+			        ISBLANK ( _buy ), "MAKE: no subcontract quote at this volume",
+			        _make <= _buy,
+			            "MAKE: "
+			                & IF ( _vans = 0, "use spare capacity", "lease " & _vans & IF ( _vans = 1, " van", " vans" ) ),
+			        "BUY: " & [Best Carrier Quote]
+			    )
+		displayFolder: 8. Sourcing Scenario
+
+	/// Saving from taking the recommended option.
+	measure 'Cost Avoidance' = ABS ( [Make Full Cost] - [Buy Full Cost] )
+		formatString: £#,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Make cost per scenario parcel.
+	measure 'Make Cost per Parcel' = DIVIDE ( [Make Full Cost], [Scenario Volume] * [Scenario Horizon Days] )
+		formatString: £#,0.00
+		displayFolder: 8. Sourcing Scenario
+
+	/// Buy cost per scenario parcel.
+	measure 'Buy Cost per Parcel' = DIVIDE ( [Buy Full Cost], [Scenario Volume] * [Scenario Horizon Days] )
+		formatString: £#,0.00
+		displayFolder: 8. Sourcing Scenario
+
+	/// Blank means buying stays cheaper across the whole curve.
+	measure 'Make Break-even Volume' =
+			-- Lowest daily volume above existing spare capacity at which leasing vans beats the best quote.
+			VAR _spare = [Baseline Spare Capacity]
+			RETURN
+			    MINX (
+			        FILTER (
+			            ALL ( 'Volume Curve'[Daily Parcels] ),
+			            'Volume Curve'[Daily Parcels] > _spare
+			                && [Make Full Cost] < [Buy Full Cost]
+			        ),
+			        'Volume Curve'[Daily Parcels]
+			    )
+		formatString: #,0
+		displayFolder: 8. Sourcing Scenario
+
+	/// Plain-English description of the scenario.
+	measure 'Scenario Summary' =
+			VAR _vol = [Scenario Daily Parcels]
+			VAR _days = [Scenario Horizon Days]
+			RETURN
+			    IF (
+			        HASONEVALUE ( Region[Region] ),
+			        FORMAT ( _vol, "#,0" ) & " extra parcels/day in " & SELECTEDVALUE ( Region[Region] )
+			            & " for " & _days & " operating days ("
+			            & FORMAT ( _vol * _days, "#,0" ) & " parcels)",
+			        "Select one region to run the scenario"
+			    )
+		displayFolder: 8. Sourcing Scenario
+
+	column Value
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition KPI = calculated
+		mode: import
+		source = { 0 }

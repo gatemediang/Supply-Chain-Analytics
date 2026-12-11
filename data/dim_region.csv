@@ -1,0 +1,12 @@
+RegionKey,Region,Nation,SubcontractorsAvailable
+1,London,England,"Swiftline Couriers, UrbanDrop"
+2,South East,England,"Swiftline Couriers, UrbanDrop"
+3,South West,England,"Swiftline Couriers, Northgate Logistics"
+4,Midlands,England,"Northgate Logistics, Swiftline Couriers"
+5,East of England,England,"Swiftline Couriers, Northgate Logistics"
+6,North West,England,"Northgate Logistics, UrbanDrop"
+7,Yorkshire & North East,England,"Northgate Logistics, Swiftline Couriers"
+8,Wales,Wales,"Northgate Logistics, Swiftline Couriers"
+9,Scotland Central,Scotland,"Highland Express, Northgate Logistics"
+10,Highlands & Islands,Scotland,Highland Express
+11,Northern Ireland,Northern Ireland,Ulster Parcel Partners

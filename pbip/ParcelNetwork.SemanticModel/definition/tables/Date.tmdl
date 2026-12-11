@@ -1,0 +1,139 @@
+/// Calendar. Mon-Sat operating days, UK bank holidays closed. Runs 9 weeks past the last parcel so the forecast has dates to land on.
+table Date
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DateKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+	column 'Month Year Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: MonthYearSort
+
+	column 'Month Year'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: MonthYear
+		sortByColumn: 'Month Year Sort'
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'ISO Week'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ISOWeek
+
+	/// Monday of the ISO week. Use for weekly trends.
+	column 'Week Start'
+		dataType: dateTime
+		formatString: dd mmm yy
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Day of Week Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: DayOfWeekNumber
+
+	column 'Day of Week'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: DayOfWeek
+		sortByColumn: 'Day of Week Number'
+
+	/// UK financial year, April to March.
+	column 'Financial Year'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: FinancialYear
+
+	column 'Financial Year Start'
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: FinancialYearStart
+
+	column 'Is Operating Day'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: IsOperatingDay
+
+	column 'Is Bank Holiday'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: IsBankHoliday
+
+	/// 15 Nov to 22 Dec: Black Friday to Christmas.
+	column 'Is Peak Season'
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: IsPeakSeason
+
+	/// Rolling network year, Dec to Nov, so each year contains one full peak.
+	column 'Network Year'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: NetworkYear
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "dim_date.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"Date", type date}, {"DateKey", Int64.Type}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNumber", Int64.Type}, {"Month", type text}, {"MonthYearSort", Int64.Type}, {"MonthYear", type text}, {"MonthStart", type date}, {"ISOWeek", Int64.Type}, {"WeekStart", type date}, {"DayOfWeekNumber", Int64.Type}, {"DayOfWeek", type text}, {"FinancialYear", type text}, {"FinancialYearStart", Int64.Type}, {"IsOperatingDay", type logical}, {"IsBankHoliday", type logical}, {"IsPeakSeason", type logical}, {"NetworkYear", type text}}, "en-GB")
+				in
+					Typed

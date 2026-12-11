@@ -1,0 +1,8 @@
+UserEmail,Region
+network.director@example.com,ALL
+ops.london@example.com,London
+ops.north@example.com,North West
+ops.north@example.com,Yorkshire & North East
+ops.scotland@example.com,Scotland Central
+ops.scotland@example.com,Highlands & Islands
+ops.ni@example.com,Northern Ireland

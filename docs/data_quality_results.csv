@@ -1,0 +1,13 @@
+check_name,failing_rows,result
+Parcel ID unique,0,PASS
+Orphan depot keys,0,PASS
+Orphan customer keys,0,PASS
+Orphan collection dates,0,PASS
+Due date before collection,0,PASS
+Delivered parcels missing delivery date,0,PASS
+On-time flag but delivered after due date,0,PASS
+Negative money values,0,PASS
+Capacity rows: in-house parcels over capacity,0,PASS
+Capacity rows: split does not add up,0,PASS
+Capacity fact reconciles to parcel fact (depot-days off),0,PASS
+Rate cards referencing unknown carrier,0,PASS

@@ -1,0 +1,50 @@
+/// Weekly parcels by region from python/forecast.py: Actual, 8-week Backtest and 8-week Forecast with an 80% interval.
+table 'Volume Forecast'
+
+	column WeekStartKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: WeekStartKey
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column Scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario
+
+	column 'Weekly Parcels'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Parcels
+
+	column 'Lower 80'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Lower80
+
+	column 'Upper 80'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Upper80
+
+	partition 'Volume Forecast' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "fact_forecast.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"WeekStartKey", Int64.Type}, {"RegionKey", Int64.Type}, {"Scenario", type text}, {"Parcels", type number}, {"Lower80", type number}, {"Upper80", type number}}, "en-GB")
+				in
+					Typed

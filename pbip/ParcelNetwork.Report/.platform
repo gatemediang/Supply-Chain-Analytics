@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ParcelNetwork"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6f1d9a52-3c1e-4c55-9a43-6b0c2f5d8e21"
+  }
+}

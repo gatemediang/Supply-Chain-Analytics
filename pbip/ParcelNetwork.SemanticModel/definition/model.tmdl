@@ -1,0 +1,36 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Date", "Region", "Depot", "Service", "Customer", "Carrier", "Failure Reason", "Outcome", "Parcels", "Depot Capacity", "Carrier Rate Cards", "Fleet Cost Estimates", "Volume Forecast", "Security Region Access", "DataFolder"]
+
+annotation PBI_ProTooling = ["TMDL-Extension"]
+
+ref table Date
+ref table Region
+ref table Depot
+ref table Service
+ref table Customer
+ref table Carrier
+ref table 'Failure Reason'
+ref table Outcome
+ref table Parcels
+ref table 'Depot Capacity'
+ref table 'Carrier Rate Cards'
+ref table 'Fleet Cost Estimates'
+ref table 'Volume Forecast'
+ref table 'Security Region Access'
+ref table KPI
+ref table 'Additional Daily Parcels'
+ref table 'Volume Curve'
+ref table 'Contract Horizon'
+ref table 'Time Intelligence'
+
+ref role 'Regional Operations'
+
+ref cultureInfo en-GB

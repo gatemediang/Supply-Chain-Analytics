@@ -1,0 +1,12 @@
+/// Disconnected axis for the make vs buy cost curve.
+table 'Volume Curve'
+
+	column 'Daily Parcels'
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'Volume Curve' = calculated
+		mode: import
+		source = GENERATESERIES ( 10, 600, 10 )

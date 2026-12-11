@@ -1,0 +1,9 @@
+FailureReasonKey,FailureReason,FailureCategory,IsControllable
+0,None,None,0
+1,Recipient not available,Customer,0
+2,Site closed / access issue,Customer,0
+3,Address incomplete or incorrect,Data quality,1
+4,Missort / wrong depot,Network,1
+5,Van capacity / not loaded,Network,1
+6,Severe weather,External,0
+7,ID / PIN verification failed,Customer,0

@@ -1,0 +1,63 @@
+/// One row per depot per operating day: demand, in-house fleet capacity and overflow sent to subcontractors.
+table 'Depot Capacity'
+
+	column DateKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column DepotKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: DepotKey
+
+	column 'Parcels Assigned'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: ParcelsAssigned
+
+	column 'In-House Vans'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: InHouseVans
+
+	column 'In-House Capacity'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: InHouseCapacity
+
+	column 'In-House Parcels'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: InHouseParcels
+
+	column 'Subcontract Parcels'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: SubcontractParcels
+
+	column 'In-House Fixed Cost'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: InHouseFixedCostGBP
+
+	partition 'Depot Capacity' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "fact_depot_capacity.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"DateKey", Int64.Type}, {"DepotKey", Int64.Type}, {"ParcelsAssigned", Int64.Type}, {"InHouseVans", Int64.Type}, {"InHouseCapacity", Int64.Type}, {"InHouseParcels", Int64.Type}, {"SubcontractParcels", Int64.Type}, {"InHouseFixedCostGBP", Currency.Type}}, "en-GB")
+				in
+					Typed

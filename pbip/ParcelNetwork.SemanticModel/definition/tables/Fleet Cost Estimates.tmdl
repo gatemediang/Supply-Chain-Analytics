@@ -1,0 +1,64 @@
+/// In-house van economics. The MAKE side of the sourcing decision (was Internal_Mfg_Resource_Estimates). Use as a single-select slicer.
+table 'Fleet Cost Estimates'
+
+	column VanTypeKey
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: VanTypeKey
+
+	column 'Van Type'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: VanType
+
+	column 'Drops per Van Day'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: DropsPerVanDay
+
+	column 'Variable Cost per Drop'
+		dataType: decimal
+		formatString: £#,0.00
+		summarizeBy: none
+		sourceColumn: VariableCostPerDropGBP
+
+	/// Driver plus van lease per operating day.
+	column 'Van Day Cost'
+		dataType: decimal
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: VanDayCostGBP
+
+	/// Recruitment, training, livery and telematics per extra van.
+	column 'Onboarding Cost per Van'
+		dataType: decimal
+		formatString: £#,0
+		summarizeBy: none
+		sourceColumn: OnboardingCostPerVanGBP
+
+	column 'Depot Overhead Rate'
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: DepotOverheadRate
+
+	column 'Is Zero Emission'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: IsZeroEmission
+
+	partition 'Fleet Cost Estimates' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(
+						File.Contents(DataFolder & "fleet_cost_estimates.csv"),
+						[Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+					),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"VanTypeKey", Int64.Type}, {"VanType", type text}, {"DropsPerVanDay", Int64.Type}, {"VariableCostPerDropGBP", Currency.Type}, {"VanDayCostGBP", Currency.Type}, {"OnboardingCostPerVanGBP", Currency.Type}, {"DepotOverheadRate", type number}, {"IsZeroEmission", type number}}, "en-GB")
+				in
+					Typed

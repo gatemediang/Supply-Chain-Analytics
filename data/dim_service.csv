@@ -1,0 +1,9 @@
+ServiceKey,Service,ServiceFamily,BasePriceGBP,TimedWindow,IsSecure,SLADays,IsTimed,TimedSurchargeGBP
+1,Next Day,Next Day,7.65,All day,0,1,False,0.0
+2,Next Day Pre-12,Timed,10.15,12:00,0,1,True,2.5
+3,Next Day Pre-10:30,Timed,12.65,10:30,0,1,True,5.0
+4,Saturday,Next Day,11.65,All day,0,1,False,4.0
+5,Secure (PIN / ID Verified),Secure,10.95,All day,1,1,False,0.0
+6,Business Consolidated Drop,B2B,6.55,Business hours,0,1,False,0.0
+7,Store to Store,B2B,6.3,All day,0,1,False,0.0
+8,48 Hour (NI & Highlands),48 Hour,10.45,All day,0,2,False,0.0

@@ -1,0 +1,3 @@
+VanTypeKey,VanType,DropsPerVanDay,VariableCostPerDropGBP,VanDayCostGBP,OnboardingCostPerVanGBP,DepotOverheadRate,IsZeroEmission
+1,Diesel LWB Van,55,0.36,208.0,3500.0,0.08,0.0
+2,Electric eVan,50,0.13,216.0,4200.0,0.08,1.0

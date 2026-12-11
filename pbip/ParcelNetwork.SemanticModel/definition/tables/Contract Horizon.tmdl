@@ -1,0 +1,36 @@
+/// How long the extra capacity is needed. Short horizons favour BUY (no van onboarding).
+table 'Contract Horizon'
+
+	column Horizon
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Horizon]
+		sortByColumn: Order
+
+	column 'Operating Days'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Operating Days]
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: [Order]
+
+	partition 'Contract Horizon' = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Horizon", STRING,
+				    "Operating Days", INTEGER,
+				    "Order", INTEGER,
+				    {
+				        { "Peak only (4 weeks)", 24, 1 },
+				        { "Quarter (13 weeks)", 76, 2 },
+				        { "Half year (26 weeks)", 151, 3 },
+				        { "Full year (52 weeks)", 302, 4 }
+				    }
+				)

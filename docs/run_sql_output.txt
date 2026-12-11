@@ -1,0 +1,75 @@
+                                              check_name  failing_rows result
+                                        Parcel ID unique             0   PASS
+                                       Orphan depot keys             0   PASS
+                                    Orphan customer keys             0   PASS
+                                 Orphan collection dates             0   PASS
+                              Due date before collection             0   PASS
+                 Delivered parcels missing delivery date             0   PASS
+               On-time flag but delivered after due date             0   PASS
+                                   Negative money values             0   PASS
+           Capacity rows: in-house parcels over capacity             0   PASS
+                    Capacity rows: split does not add up             0   PASS
+Capacity fact reconciles to parcel fact (depot-days off)             0   PASS
+                  Rate cards referencing unknown carrier             0   PASS
+
+              NetworkYear  parcels  on_time_pct  first_attempt_pct  damaged_per_10k  revenue_gbp  cost_to_serve_gbp  contribution_margin_pct  subcontract_share
+Year 1 (Dec 24 - Nov 25)   766478       0.9268             0.9411            16.48    6005072.0          4947611.0                   0.1761             0.1394
+Year 2 (Dec 25 - Nov 26)   835255       0.9243             0.9393            16.98    6556687.0          5315772.0                   0.1893             0.1656
+                     NaN  1601733       0.9255             0.9402            16.74   12561758.0         10263383.0                   0.1830             0.1531
+
+## carrier_quality_adjusted_cost
+                Carrier CarrierType  parcels  on_time_pct  first_attempt_pct  headline_cost_per_parcel  cost_to_serve_per_parcel  cost_per_on_time_delivery
+   Northgate Logistics Subcontract    79421       0.8880             0.9106                      5.28                      5.79                       6.52
+             UrbanDrop Subcontract    52382       0.8547             0.8768                      5.13                      5.85                       6.85
+        In-House Fleet    In-House  1356553       0.9345             0.9478                      6.09                      6.48                       6.93
+    Swiftline Couriers Subcontract    94158       0.8755             0.8981                      5.43                      6.14                       7.01
+Ulster Parcel Partners Subcontract    12409       0.8773             0.9017                      6.03                      6.59                       7.51
+      Highland Express Subcontract     6810       0.8815             0.9015                      6.28                      6.71                       7.61
+
+## peak_overflow_effect
+ demand_vs_fleet_capacity  depot_days  parcels  on_time_pct  subcontract_share
+                1. <=90%        7760   454699       0.9433             0.0000
+              2. 90-100%        1906   191969       0.9460             0.0000
+             3. 100-125%        3482   373697       0.9292             0.0999
+                4. >125%        5122   581368       0.9024             0.3575
+
+## depot_otd_monthly_outliers
+              Depot  yyyymm  parcels    otd  baseline     z
+ Derry/Londonderry  202601      705 0.9135    0.9428 -3.14
+ London Park Royal  202512     5075 0.9019    0.9362 -2.86
+Birmingham Central  202604     3440 0.8933    0.9369 -2.72
+Birmingham Central  202603     3911 0.8939    0.9369 -2.69
+          Coventry  202512     2850 0.9207    0.9431 -2.64
+        Nottingham  202512     2961 0.9142    0.9405 -2.61
+       Southampton  202611     3021 0.9126    0.9405 -2.61
+
+## failure_reasons_controllable
+ FailureCategory                   FailureReason  IsControllable  failed_first_attempts  pct_of_failures  rework_and_credit_gbp
+       Customer         Recipient not available               0                  38517             40.4               111692.0
+        Network       Van capacity / not loaded               1                  15480             16.3                44359.0
+   Data quality Address incomplete or incorrect               1                  15322             16.1                44585.0
+       Customer      Site closed / access issue               0                  12106             12.7                34931.0
+        Network           Missort / wrong depot               1                   6855              7.2                20183.0
+       Customer    ID / PIN verification failed               0                   6617              6.9                17870.0
+       External                  Severe weather               0                    364              0.4                 1069.0
+
+## customers_revenue_at_risk
+           Customer AccountTier                Sector  vol_l90  vol_l90_ly  volume_yoy  otd_l90  otd_benchmark  revenue_l12m
+     Marlow Health Key Account Healthcare & Pharmacy   5915.0      8551.0      -0.308   0.9236         0.9193      190971.0
+ Willow Outfitters Key Account     Fashion & Apparel   7437.0      7126.0       0.044   0.8747         0.9193      189006.0
+       Yarrow Tech Key Account  Consumer Electronics   6503.0      5857.0       0.110   0.8827         0.9193      162677.0
+        Umber Home      Growth      Home & Furniture   2259.0      2127.0       0.062   0.8761         0.9193       69073.0
+Yarrow Motor Parts      Growth      Automotive Parts   1161.0      1162.0      -0.001   0.8760         0.9193       34834.0
+   Alder Wellbeing         SME Healthcare & Pharmacy   1157.0      1108.0       0.044   0.8712         0.9193       34173.0
+      Iris Fashion         SME     Fashion & Apparel    301.0       342.0      -0.120   0.9236         0.9193        9991.0
+
+## service_margin
+                    Service  parcels   revenue  contribution_margin_pct  sla_credits
+                  Next Day   767264 5440107.0                   0.1070          0.0
+           Next Day Pre-12   176591 1647414.0                   0.3107      28983.0
+Secure (PIN / ID Verified)   156435 1571085.0                   0.3718          0.0
+Business Consolidated Drop   184199 1124548.0                  -0.0426          0.0
+        Next Day Pre-10:30    88428 1023003.0                   0.4240      33450.0
+  48 Hour (NI & Highlands)    87688  841552.0                   0.2601          0.0
+            Store to Store   123524  726200.0                  -0.0845          0.0
+                  Saturday    17604  187850.0                   0.4091       5008.0
