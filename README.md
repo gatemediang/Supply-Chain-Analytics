@@ -1,5 +1,7 @@
 # Supply Chain Analytics: Parcel Network Operations Intelligence
 
+![Landing page of the Power BI report: Year 2 KPIs and navigation to six analysis pages](docs/images/home.png)
+
 This project analyses a UK premium parcel delivery network end to end, from raw parcel data to a published Power BI report. It models Meridian Premium Parcels, a fictional carrier with 30 depots, an in-house van fleet, and subcontract carriers that take the overflow. The data is synthetic. It was generated in Python to behave like a real network, with Monday and peak-season surges, depot capacity limits, timed and secure services, and 48-hour delivery to Northern Ireland and the Highlands. Two years of history cover 1.6 million parcels.
 
 The pipeline has four stages. Python generates a star schema as monthly extract files and produces an eight-week regional volume forecast, which scored 2.4% MAPE when backtested. SQL in DuckDB builds the analytical layer, runs twelve data-quality checks that stop the build if any fail, and reconciles every headline KPI. Python scripts then write the Power BI semantic model as TMDL and the report as PBIR, so the whole project lives in version control and rebuilds from code. Every report file is validated against Microsoft's published schemas.
