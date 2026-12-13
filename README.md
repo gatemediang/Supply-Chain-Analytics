@@ -38,6 +38,12 @@ Every page has a navigation bar, and the landing page has a tile per page.
 
 The heatmap tints each depot-month against the 95% target, so Birmingham Central's March and April 2026 dip (89.4% and 89.3%) and the December peak stand out without a filter. The scatter shows the pattern behind most misses: the further a depot's demand runs past its own fleet capacity, the lower its on-time rate.
 
+## Fleet Sourcing: Make vs Buy page
+
+![Make vs Buy page: London, 120 extra parcels a day for half a year, recommendation to lease 2 vans, cost curve of MAKE against BUY across daily volumes](docs/images/make-vs-buy.png)
+
+Pick a region, a daily volume, a horizon and a van type, and the page prices both options. For 120 extra parcels a day in London over 26 weeks, leasing 2 vans costs £83k against £91k for the best subcontract quote once its failed-delivery cost is included, a saving of £7.5k. Switch the horizon to a four-week peak and the answer flips to BUY, because van onboarding never pays back. The cost curve shows why: MAKE rises in steps as each extra van is added, BUY rises smoothly by the drop, and the two lines cross several times.
+
 ## Findings
 
 These come from the data. The data was generated with known operational events built in, so the point is that the model and report surface them without being told where to look.
