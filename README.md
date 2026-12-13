@@ -32,6 +32,12 @@ Author: Surajudeen Tunji (Teejay) Ologun, Preston.
 
 Every page has a navigation bar, and the landing page has a tile per page.
 
+## Depots & Capacity page
+
+![Depots and Capacity page: monthly OTD heatmap by depot, demand vs capacity scatter, depot league table and weekly demand vs in-house capacity](docs/images/depots.png)
+
+The heatmap tints each depot-month against the 95% target, so Birmingham Central's March and April 2026 dip (89.4% and 89.3%) and the December peak stand out without a filter. The scatter shows the pattern behind most misses: the further a depot's demand runs past its own fleet capacity, the lower its on-time rate.
+
 ## Findings
 
 These come from the data. The data was generated with known operational events built in, so the point is that the model and report surface them without being told where to look.
