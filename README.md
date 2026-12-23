@@ -2,15 +2,15 @@
 
 ![Landing page of the Power BI report: Year 2 KPIs and navigation to six analysis pages](docs/images/home.png)
 
-This project analyses a UK premium parcel delivery network end to end, from raw parcel data to a published Power BI report. It models Meridian Premium Parcels, a fictional carrier with 30 depots, an in-house van fleet, and subcontract carriers that take the overflow. The data is synthetic. It was generated in Python to behave like a real network, with Monday and peak-season surges, depot capacity limits, timed and secure services, and 48-hour delivery to Northern Ireland and the Highlands. Two years of history cover 1.6 million parcels.
+This project analyses a UK premium parcel delivery network end to end, from raw parcel data to a published Power BI report. It models Meridian Premium Parcels, a fictional carrier with 30 depots, an in-house van fleet, and subcontract carriers that take the overflow. The data is synthetic, designed to behave like a real network, with Monday and peak-season surges, depot capacity limits, timed and secure services, and 48-hour delivery to Northern Ireland and the Highlands. Two years of history cover 1.6 million parcels.
 
-The pipeline has four stages. Python generates a star schema as monthly extract files and produces an eight-week regional volume forecast, which scored 2.4% MAPE when backtested. SQL in DuckDB builds the analytical layer, runs twelve data-quality checks that stop the build if any fail, and reconciles every headline KPI. Python scripts then write the Power BI semantic model as TMDL and the report as PBIR, so the whole project lives in version control and rebuilds from code. Every report file is validated against Microsoft's published schemas.
+The pipeline has three stages. SQL in DuckDB builds the analytical layer, runs twelve data-quality checks that stop the build if any fail, and reconciles every headline KPI. Python produces an eight-week regional volume forecast, which scored 2.4% MAPE when backtested. Python scripts then write the Power BI semantic model as TMDL and the report as PBIR, so the model and report live in version control and rebuild from code. Every report file is validated against Microsoft's published schemas.
 
 The semantic model holds 97 documented measures, a time-intelligence calculation group, dynamic row-level security by region, and a make-vs-buy engine. The engine answers a real fleet question: should the network lease more vans or contract a subcontractor for extra volume? It prices both options by region, daily volume and contract length, and adjusts each carrier's cost for its measured first-attempt delivery rate.
 
 The report opens on a landing page that links to six pages: network performance, depots and capacity, customers and services, carrier quality, fleet sourcing and peak forecast.
 
-On-time delivery falls from 94.5% to 90.2% when depots exceed fleet capacity. Subcontractors look 11 to 16% cheaper per parcel, but once failed deliveries, claims and SLA credits are counted, most of that gap disappears. Seven accounts hold £691k of revenue at risk, and two business services run at a loss.
+On-time delivery falls from about 94.5% to 90.2% when demand passes 125% of a depot's fleet capacity. Subcontractors look 11 to 16% cheaper per parcel, but once failed deliveries, claims and SLA credits are counted, most of that gap disappears. Seven accounts hold £691k of revenue at risk, and two business services run at a loss.
 
 The project began as a manufacturing make-vs-buy case study. Rebuilding it fixed four defects in the original, including a supplier-name mismatch that silently broke one supplier's cost calculation.
 
@@ -46,7 +46,7 @@ Pick a region, a daily volume, a horizon and a van type, and the page prices bot
 
 ## Findings
 
-These come from the data. The data was generated with known operational events built in, so the point is that the model and report surface them without being told where to look.
+These come from the data. The synthetic data has known operational events built in, so the point is that the model and report surface them without being told where to look.
 
 1. Capacity drives service. On depot-days where demand stays inside the in-house fleet, OTD is 94.3 to 94.6%. Above 125% of fleet capacity it falls to 90.2%, with 36% of parcels going to subcontractors. The network misses its 95% target mainly on Mondays and in peak, not on average days.
 2. Subcontractors look cheaper but aren't. Their headline cost per parcel is £5.13 to £5.43 against £6.09 in-house. Count the cost of failed attempts, claims and SLA credits and divide by on-time deliveries, and the gap almost disappears: Northgate £6.52, UrbanDrop £6.85, in-house £6.93, Swiftline £7.01. UrbanDrop's OTD is 8 points below the in-house fleet.
@@ -60,7 +60,7 @@ These come from the data. The data was generated with known operational events b
 ## Architecture
 
 ```
-python/generate_data.py   synthetic star schema (1.6M parcels, 24 monthly extract files)
+data/                     synthetic star schema (1.6M parcels, 24 monthly extract files)
 python/forecast.py        8-week regional forecast + backtest
 sql/01..04 (DuckDB)       star schema, data-quality gate, KPI reconciliation, insight queries
 python/run_sql.py         runs the SQL, fails if any data-quality check fails
@@ -107,7 +107,7 @@ This started as DataCamp's "Supply Chain Analytics in Power BI" make-vs-buy case
 ## Run it
 
 1. Python 3.11+: `pip install pandas numpy duckdb jsonschema referencing`
-2. From the repo root: `python python/generate_data.py --out data`, then `python python/forecast.py` and `python python/run_sql.py`
+2. From the repo root: `python python/forecast.py`, then `python python/run_sql.py`. The data files are already in `data/`.
 3. Open `pbip/ParcelNetwork.pbip` in Power BI Desktop (enable Power BI Project and TMDL preview features in older versions).
 4. The DataFolder parameter defaults to `C:\supply-chain-analytics\data\`. Clone to that path, or change it in Transform data > Edit parameters to wherever your `data` folder is (ending in a backslash). Then click Refresh: a project file holds the model but not the data.
 
@@ -115,13 +115,14 @@ This started as DataCamp's "Supply Chain Analytics in Power BI" make-vs-buy case
 
 1. Desktop: Home > Publish, pick a workspace on your Power BI or Fabric trial.
 2. In the service, open the semantic model > Security and add users to Regional Operations. Replace the example.com emails in `data/security_region_access.csv` with real sign-ins first and refresh. Workspace Admins, Members and Contributors bypass RLS, so test with Desktop's View as or a Viewer account.
-3. Share the report or put it in an app. Publish to web isn't used: Power BI blocks it for models with RLS, and it would make the report public.
-4. The data comes from local files, so the published model is a snapshot. Scheduled refresh would need an on-premises data gateway or a move to cloud storage.
+3. Share the secured report with named users or put it in an app.
+4. Power BI blocks Publish to web for models with RLS, so a public link needs a second copy with the Regional Operations role removed. That is safe here because the data is synthetic and the company fictional. The secured copy keeps RLS, and the public link will be added to this README once it is published.
+5. The data comes from local files, so the published model is a snapshot. Scheduled refresh would need an on-premises data gateway or a move to cloud storage.
 
 ## How this maps to a Data Analyst role in parcel operations
 
 - Large datasets: 1.6M parcel rows, SQL data-quality gates, reconciliation between SQL and DAX.
-- Python, SQL, Power BI: generation, forecasting and model build in Python; analysis in SQL; semantic model and report in Power BI.
+- Python, SQL, Power BI: forecasting, pipeline automation and model build in Python; analysis in SQL; semantic model and report in Power BI.
 - Business insight: cost per on-time delivery, cost of poor quality, controllable failures, revenue at risk, and a costed sourcing recommendation.
 - BAU and project work: the scorecard pages are BAU reporting; the sourcing model and forecast are project analytics.
-- Automation: the whole build, from data to model to report, runs from scripts and is checked against Microsoft's schemas.
+- Automation: the build, from data-quality checks to model to report, runs from scripts and is checked against Microsoft's schemas.
